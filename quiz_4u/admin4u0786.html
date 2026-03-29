@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | QuizMaster Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            padding: 25px;
+            text-align: center;
+        }
+        .header h1 { color: #2c3e50; margin-bottom: 5px; }
+        .header p { color: #666; }
+        .admin-card {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 20px 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        h2 { color: #2c3e50; margin-bottom: 20px; font-size: 1.4em; display: flex; align-items: center; gap: 10px; }
+        .badge { background: #3498db; color: white; padding: 2px 8px; border-radius: 20px; font-size: 12px; }
+        .badge-green { background: #27ae60; }
+        .badge-orange { background: #ff9800; }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; color: #555; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { transform: translateY(-2px); }
+        .delete-btn { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .add-btn { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+        .fetch-btn { background: linear-gradient(135deg, #ff9800, #f57c00); margin-top: 5px; }
+        .success-msg, .error-msg {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+        }
+        .success-msg { background: #d4edda; color: #155724; }
+        .error-msg { background: #f8d7da; color: #721c24; }
+        
+        .preview-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid #ff9800;
+            display: none;
+        }
+        .preview-card img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 10px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .product-preview {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+        }
+        .product-preview img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .delete-product { background: #e74c3c; padding: 5px 10px; font-size: 12px; width: auto; margin-top: 10px; }
+        .affiliate-link-preview {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stats {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat-box { text-align: center; padding: 10px; background: white; border-radius: 10px; flex: 1; min-width: 100px; }
+        .stat-box span { font-size: 1.5em; font-weight: bold; color: #ff9800; display: block; }
+        
+        .category-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; min-height: 80px; }
+        .category-tag {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .category-tag .delete-cat {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .empty-categories { background: #f8f9fa; padding: 30px; text-align: center; border-radius: 12px; color: #999; }
+        .add-category-area { display: flex; gap: 10px; margin-top: 10px; }
+        .add-category-area input { flex: 1; margin: 0; }
+        .add-category-area button { width: auto; margin: 0; padding: 10px 20px; }
+        .format-example { background: #2c3e50; color: #ecf0f1; padding: 12px; border-radius: 8px; font-size: 11px; margin: 10px 0; font-family: monospace; }
+        .template-buttons { display: flex; gap: 10px; }
+        .template-btn { background: #3498db; padding: 8px; font-size: 13px; width: auto; flex: 1; }
+        .question-list { max-height: 400px; overflow-y: auto; margin-top: 15px; }
+        .question-item { background: #f8f9fa; padding: 12px; margin: 10px 0; border-radius: 10px; border-left: 4px solid #3498db; }
+        .back-link { text-align: center; margin-top: 20px; }
+        .back-link a { color: white; text-decoration: none; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; }
+        .info-text { background: #e8f0fe; padding: 10px; border-radius: 8px; font-size: 12px; color: #3498db; margin-top: 10px; text-align: center; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; flex-wrap: wrap; }
+        .tab { padding: 10px 20px; cursor: pointer; background: none; border: none; font-size: 14px; font-weight: bold; color: #666; margin: 0; width: auto; }
+        .tab.active { color: #ff9800; border-bottom: 2px solid #ff9800; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .offer-item {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b5);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #ff9800;
+        }
+        .offer-title { font-weight: bold; color: #e65100; font-size: 16px; }
+        .offer-desc { font-size: 12px; color: #666; margin: 5px 0; }
+        .offer-trigger { font-size: 11px; color: #27ae60; font-family: monospace; }
+        
+        .password-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .password-box {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        .password-box h2 { color: #667eea; margin-bottom: 10px; }
+        .password-box p { color: #666; margin-bottom: 20px; }
+        .password-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+        .password-box button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .error-msg-pass { color: #e74c3c; margin-top: 10px; display: none; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #ff9800; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<script>
+    function checkPassword() {
+        var enteredPassword = document.getElementById('adminPassword').value;
+        var correctPassword = "karachi4u@1983";
+        
+        if (enteredPassword === correctPassword) {
+            document.getElementById('passwordContainer').style.display = 'none';
+            document.getElementById('adminContent').style.display = 'block';
+        } else {
+            document.getElementById('errorMsg').style.display = 'block';
+            setTimeout(function() {
+                document.getElementById('errorMsg').style.display = 'none';
+            }, 2000);
+        }
+    }
+    
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            checkPassword();
+        }
+    }
+</script>
+
+<div id="passwordContainer" class="password-container">
+    <div class="password-box">
+        <h2>🔒 Admin Access</h2>
+        <p>This area is restricted. Please enter password.</p>
+        <input type="password" id="adminPassword" placeholder="Enter password" onkeypress="handleKeyPress(event)">
+        <button onclick="checkPassword()">Verify Access</button>
+        <div id="errorMsg" class="error-msg-pass">❌ Incorrect password! Access denied.</div>
+    </div>
+</div>
+
+<div id="adminContent" style="display: none;">
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Quiz Admin Panel <span class="badge badge-orange">Secure</span></h1>
+            <p>Manage Categories, Questions, Products, Affiliate Links & Engagement Offers</p>
+        </div>
+        <div class="admin-card">
+            <div class="stats" id="stats"></div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('categories')">📁 Categories</button>
+                <button class="tab" onclick="showTab('products')">🛍️ Products</button>
+                <button class="tab" onclick="showTab('links')">🔗 Text Links</button>
+                <button class="tab" onclick="showTab('offers')">🎯 Engagement Offers</button>
+                <button class="tab" onclick="showTab('questions')">📚 Questions</button>
+            </div>
+
+            <div id="categoriesTab" class="tab-content active">
+                <div class="section">
+                    <h2>📁 Create Your Categories</h2>
+                    <div class="add-category-area">
+                        <input type="text" id="newCategoryName" placeholder="Category name (e.g., Mathematics, Science)">
+                        <button onclick="addNewCategory()" class="add-btn">➕ Create Category</button>
+                    </div>
+                    <h3>📋 Your Categories</h3>
+                    <div id="categoryList" class="category-list"></div>
+                </div>
+            </div>
+
+            <div id="productsTab" class="tab-content">
+                <div class="section">
+                    <h2>🛍️ Add Product with Image</h2>
+                    <div style="background:#f8f9fa; padding:20px; border-radius:12px;">
+                        <input type="text" id="productImage" placeholder="Image URL">
+                        <input type="text" id="productName" placeholder="Product Name">
+                        <input type="text" id="productPrice" placeholder="Price (e.g., ₹399 ₹279)">
+                        <input type="text" id="productLink" placeholder="Affiliate Link">
+                        <input type="text" id="productDesc" placeholder="Description">
+                        <button onclick="addProduct()" class="add-btn">➕ Add Product</button>
+                    </div>
+                    <div id="productsList" class="products-grid"></div>
+                </div>
+            </div>
+
+            <div id="linksTab" class="tab-content">
+                <div class="section">
+                    <h2>🔗 Add Text Affiliate Link</h2>
+                    <div style="background:#f8f9fa; padding:20px; border-radius:12px;">
+                        <input type="text" id="linkName" placeholder="Link Name">
+                        <input type="text" id="linkUrl" placeholder="Affiliate URL">
+                        <input type="text" id="linkDesc" placeholder="Description">
+                        <button onclick="addTextLink()" class="add-btn">➕ Add Link</button>
+                    </div>
+                    <div id="textLinksList"></div>
+                </div>
+            </div>
+
+            <div id="offersTab" class="tab-content">
+                <div class="section">
+                    <h2>🎯 Engagement Offers</h2>
+                    <div style="background:#f8f9fa; padding:20px; border-radius:12px;">
+                        <input type="text" id="offerTitle" placeholder="Offer Title (e.g., 50% OFF!)">
+                        <input type="text" id="offerDesc" placeholder="Description">
+                        <input type="text" id="offerLink" placeholder="Affiliate Link">
+                        <select id="offerTrigger">
+                            <option value="start">Show at Quiz Start</option>
+                            <option value="round_complete">Show After Each Round</option>
+                            <option value="score_50">Show at 50% Score</option>
+                            <option value="score_80">Show at 80% Score</option>
+                            <option value="leaderboard_top">Show to Top Scorers</option>
+                            <option value="streak_5">Show at 5 Correct Streak</option>
+                            <option value="streak_10">Show at 10 Correct Streak</option>
+                            <option value="all">Show Randomly</option>
+                        </select>
+                        <button onclick="addOffer()" class="add-btn">➕ Add Offer</button>
+                    </div>
+                    <div id="offersList"></div>
+                </div>
+            </div>
+
+            <div id="questionsTab" class="tab-content">
+                <div class="section">
+                    <h2>📦 Bulk Import Questions</h2>
+                    <select id="bulkCat" class="category-select"></select>
+                    <textarea id="bulkText" rows="12" placeholder="Q1: What is 2+2?
+A) 3
+B) 4 ✓
+C) 5
+D) 6"></textarea>
+                    <div class="template-buttons">
+                        <button class="template-btn" onclick="loadSample()">📋 Sample</button>
+                        <button class="template-btn" onclick="clearBulk()">🗑️ Clear</button>
+                    </div>
+                    <button onclick="bulkImport()">🚀 Import</button>
+                    <div id="bulkSuccess" class="success-msg"></div>
+                    <div id="bulkError" class="error-msg"></div>
+                    
+                    <h3>📋 View Questions</h3>
+                    <select id="viewCat" class="category-select" onchange="viewQuestions()"></select>
+                    <div id="questionsList" class="question-list"></div>
+                </div>
+            </div>
+        </div>
+        <div class="back-link"><a href="index.html" target="_blank">← View Quiz</a></div>
+    </div>
+</div>
+
+<script>
+    let categories = [], questionsDB = {}, products = [], textLinks = [], engagementOffers = [];
+
+    function loadCategories() { const s = localStorage.getItem('quizCategories'); categories = s ? JSON.parse(s) : []; displayCategories(); updateCategorySelectors(); updateStats(); }
+    function saveCategories() { localStorage.setItem('quizCategories', JSON.stringify(categories)); }
+    function loadQuestions() { const s = localStorage.getItem('quizQuestions'); questionsDB = s ? JSON.parse(s) : {}; }
+    function saveQuestions() { localStorage.setItem('quizQuestions', JSON.stringify(questionsDB)); }
+    function loadProducts() { const s = localStorage.getItem('quizProducts'); products = s ? JSON.parse(s) : []; displayProducts(); }
+    function saveProducts() { localStorage.setItem('quizProducts', JSON.stringify(products)); displayProducts(); updateStats(); }
+    function loadTextLinks() { const s = localStorage.getItem('quizTextLinks'); textLinks = s ? JSON.parse(s) : []; displayTextLinks(); }
+    function saveTextLinks() { localStorage.setItem('quizTextLinks', JSON.stringify(textLinks)); displayTextLinks(); updateStats(); }
+    function loadOffers() { const s = localStorage.getItem('quizOffers'); engagementOffers = s ? JSON.parse(s) : []; displayOffers(); updateStats(); }
+    function saveOffers() { localStorage.setItem('quizOffers', JSON.stringify(engagementOffers)); displayOffers(); updateStats(); }
+
+    function displayCategories() {
+        const container = document.getElementById('categoryList');
+        if (categories.length === 0) { container.innerHTML = '<div class="empty-categories">📁 No categories. Create your first!</div>'; return; }
+        container.innerHTML = categories.map(cat => `<div class="category-tag">📁 ${cat} (${questionsDB[cat]?.length || 0} Q) <button class="delete-cat" onclick="deleteCategory('${cat}')">×</button></div>`).join('');
+    }
+
+    function updateCategorySelectors() {
+        ['bulkCat', 'viewCat'].forEach(id => {
+            const select = document.getElementById(id);
+            if (select) {
+                select.innerHTML = categories.length ? categories.map(c => `<option value="${c}">${c}</option>`).join('') : '<option value="">-- Create categories first --</option>';
+            }
+        });
+    }
+
+    function displayProducts() {
+        const container = document.getElementById('productsList');
+        if (!products.length) { container.innerHTML = '<p style="text-align:center; color:#999;">No products. Add your first!</p>'; return; }
+        container.innerHTML = products.map((p, i) => `
+            <div class="product-preview">
+                <img src="${p.image}" onerror="this.src='https://via.placeholder.com/300x200?text=Product'">
+                <h4>${p.name}</h4>
+                <div class="price">${p.price}</div>
+                <button class="delete-product" onclick="deleteProduct(${i})">🗑️ Delete</button>
+            </div>
+        `).join('');
+    }
+
+    function displayTextLinks() {
+        const container = document.getElementById('textLinksList');
+        if (!textLinks.length) { container.innerHTML = '<p style="text-align:center; color:#999;">No text links. Add your first!</p>'; return; }
+        container.innerHTML = textLinks.map((l, i) => `
+            <div class="affiliate-link-preview">
+                <div><strong>${l.name}</strong><br><span style="font-size:11px;">${l.desc}</span></div>
+                <button onclick="deleteTextLink(${i})" style="background:#e74c3c; padding:5px 10px;">🗑️</button>
+            </div>
+        `).join('');
+    }
+
+    function displayOffers() {
+        const container = document.getElementById('offersList');
+        if (!engagementOffers.length) { container.innerHTML = '<p style="text-align:center; color:#999;">No offers. Add motivational offers!</p>'; return; }
+        container.innerHTML = engagementOffers.map((o, i) => `
+            <div class="offer-item">
+                <div class="offer-title">🎁 ${o.title}</div>
+                <div class="offer-desc">${o.desc}</div>
+                <div class="offer-trigger">⚡ Shows: ${o.trigger}</div>
+                <button onclick="deleteOffer(${i})" style="background:#e74c3c; padding:5px 10px; margin-top:8px;">🗑️ Delete</button>
+            </div>
+        `).join('');
+    }
+
+    function updateStats() {
+        let totalQ = 0;
+        for (let cat in questionsDB) totalQ += questionsDB[cat]?.length || 0;
+        document.getElementById('stats').innerHTML = `
+            <div class="stat-box"><span>${categories.length}</span><label>Categories</label></div>
+            <div class="stat-box"><span>${totalQ}</span><label>Questions</label></div>
+            <div class="stat-box"><span>${products.length}</span><label>Products</label></div>
+            <div class="stat-box"><span>${textLinks.length}</span><label>Links</label></div>
+            <div class="stat-box"><span>${engagementOffers.length}</span><label>Offers</label></div>
+        `;
+    }
+
+    function addNewCategory() {
+        let newCat = document.getElementById('newCategoryName').value.trim();
+        if (!newCat) { alert('Enter category name!'); return; }
+        newCat = newCat.charAt(0).toUpperCase() + newCat.slice(1);
+        if (categories.includes(newCat)) { alert('Category exists!'); return; }
+        categories.push(newCat);
+        questionsDB[newCat] = [];
+        saveCategories(); saveQuestions();
+        document.getElementById('newCategoryName').value = '';
+        displayCategories(); updateCategorySelectors(); updateStats();
+        alert(`✅ Category "${newCat}" created!`);
+    }
+
+    function deleteCategory(cat) {
+        if (!confirm(`Delete "${cat}" and all questions?`)) return;
+        categories = categories.filter(c => c !== cat);
+        delete questionsDB[cat];
+        saveCategories(); saveQuestions();
+        displayCategories(); updateCategorySelectors(); updateStats(); viewQuestions();
+    }
+
+    function addProduct() {
+        const img = document.getElementById('productImage').value.trim();
+        const name = document.getElementById('productName').value.trim();
+        const price = document.getElementById('productPrice').value.trim();
+        const link = document.getElementById('productLink').value.trim();
+        const desc = document.getElementById('productDesc').value.trim();
+        if (!img || !name || !price || !link) { alert('Fill all fields!'); return; }
+        products.push({ image: img, name, price, link, desc: desc || "Click to buy" });
+        saveProducts();
+        document.getElementById('productImage').value = '';
+        document.getElementById('productName').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productLink').value = '';
+        document.getElementById('productDesc').value = '';
+        alert('✅ Product added!');
+    }
+
+    function deleteProduct(i) { if (confirm('Delete?')) { products.splice(i,1); saveProducts(); } }
+
+    function addTextLink() {
+        const name = document.getElementById('linkName').value.trim();
+        const url = document.getElementById('linkUrl').value.trim();
+        const desc = document.getElementById('linkDesc').value.trim();
+        if (!name || !url) { alert('Enter name and URL!'); return; }
+        textLinks.push({ name, url, desc: desc || "Click to visit" });
+        saveTextLinks();
+        document.getElementById('linkName').value = '';
+        document.getElementById('linkUrl').value = '';
+        document.getElementById('linkDesc').value = '';
+        alert('✅ Text link added!');
+    }
+
+    function deleteTextLink(i) { if (confirm('Delete?')) { textLinks.splice(i,1); saveTextLinks(); } }
+
+    function addOffer() {
+        const title = document.getElementById('offerTitle').value.trim();
+        const desc = document.getElementById('offerDesc').value.trim();
+        const link = document.getElementById('offerLink').value.trim();
+        const trigger = document.getElementById('offerTrigger').value;
+        if (!title || !desc || !link) { alert('Fill all fields!'); return; }
+        engagementOffers.push({ title, desc, link, trigger });
+        saveOffers();
+        document.getElementById('offerTitle').value = '';
+        document.getElementById('offerDesc').value = '';
+        document.getElementById('offerLink').value = '';
+        alert('✅ Offer added!');
+    }
+
+    function deleteOffer(i) { if (confirm('Delete?')) { engagementOffers.splice(i,1); saveOffers(); } }
+
+    function parseBulk(text) {
+        const questions = [];
+        const blocks = text.split(/\n\s*Q\d+:\s*/i);
+        for (let block of blocks) {
+            if (!block.trim()) continue;
+            const lines = block.split('\n');
+            let qText = '', options = ['','','',''], correct = -1;
+            for (let line of lines) {
+                line = line.trim();
+                if (!qText && !line.match(/^[A-D]\)/i)) qText = line;
+                else if (line.match(/^A\)/i)) { options[0] = line.substring(2).replace('✓','').trim(); if(line.includes('✓')) correct=0; }
+                else if (line.match(/^B\)/i)) { options[1] = line.substring(2).replace('✓','').trim(); if(line.includes('✓')) correct=1; }
+                else if (line.match(/^C\)/i)) { options[2] = line.substring(2).replace('✓','').trim(); if(line.includes('✓')) correct=2; }
+                else if (line.match(/^D\)/i)) { options[3] = line.substring(2).replace('✓','').trim(); if(line.includes('✓')) correct=3; }
+            }
+            if (qText && options[0] && options[1] && options[2] && options[3] && correct !== -1)
+                questions.push({ text: qText, options, correct });
+        }
+        return questions;
+    }
+
+    function bulkImport() {
+        if (!categories.length) { alert('Create categories first!'); showTab('categories'); return; }
+        const cat = document.getElementById('bulkCat').value;
+        if (!cat) { alert('Select category!'); return; }
+        const text = document.getElementById('bulkText').value;
+        if (!text) { showError('Enter questions!', 'bulkError'); return; }
+        const newQ = parseBulk(text);
+        if (!newQ.length) { showError('No valid questions!', 'bulkError'); return; }
+        if (!questionsDB[cat]) questionsDB[cat] = [];
+        questionsDB[cat].push(...newQ);
+        saveQuestions();
+        document.getElementById('bulkSuccess').innerHTML = `✅ Added ${newQ.length} questions!`;
+        document.getElementById('bulkSuccess').style.display = 'block';
+        setTimeout(() => document.getElementById('bulkSuccess').style.display = 'none', 3000);
+        document.getElementById('bulkText').value = '';
+        updateStats(); displayCategories(); viewQuestions();
+    }
+
+    function viewQuestions() {
+        const cat = document.getElementById('viewCat').value;
+        if (!cat) { document.getElementById('questionsList').innerHTML = '<p>Select category</p>'; return; }
+        const qs = questionsDB[cat] || [];
+        const container = document.getElementById('questionsList');
+        if (!qs.length) { container.innerHTML = '<p>No questions. Import some!</p>'; return; }
+        container.innerHTML = qs.map((q,i) => `
+            <div class="question-item">
+                <strong>${i+1}.</strong> ${q.text}<br>
+                <span style="font-size:12px;">A) ${q.options[0]} ${q.correct===0?'✓':''} | B) ${q.options[1]} ${q.correct===1?'✓':''}<br>C) ${q.options[2]} ${q.correct===2?'✓':''} | D) ${q.options[3]} ${q.correct===3?'✓':''}</span>
+                <button onclick="deleteQuestion('${cat}',${i})" style="background:#e74c3c; padding:4px 10px;">🗑️ Delete</button>
+            </div>
+        `).join('');
+        const delAll = document.createElement('button');
+        delAll.className = 'delete-btn';
+        delAll.innerText = `🗑️ Delete ALL ${cat} Questions`;
+        delAll.onclick = () => { if(confirm(`Delete all?`)) { questionsDB[cat]=[]; saveQuestions(); updateStats(); displayCategories(); viewQuestions(); } };
+        container.appendChild(delAll);
+    }
+
+    function deleteQuestion(cat,i) { if(confirm('Delete?')) { questionsDB[cat].splice(i,1); saveQuestions(); updateStats(); displayCategories(); viewQuestions(); } }
+
+    function showError(msg,id) { const e=document.getElementById(id); e.innerHTML=msg; e.style.display='block'; setTimeout(()=>e.style.display='none',3000); }
+    function loadSample() { document.getElementById('bulkText').value = `Q1: What is 2+2?\nA) 3\nB) 4 ✓\nC) 5\nD) 6\n\nQ2: What is the capital of France?\nA) London\nB) Berlin\nC) Paris ✓\nD) Madrid`; }
+    function clearBulk() { document.getElementById('bulkText').value = ''; }
+    function showTab(tab) {
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+        if(tab==='categories') { document.querySelectorAll('.tab')[0].classList.add('active'); document.getElementById('categoriesTab').classList.add('active'); }
+        else if(tab==='products') { document.querySelectorAll('.tab')[1].classList.add('active'); document.getElementById('productsTab').classList.add('active'); }
+        else if(tab==='links') { document.querySelectorAll('.tab')[2].classList.add('active'); document.getElementById('linksTab').classList.add('active'); }
+        else if(tab==='offers') { document.querySelectorAll('.tab')[3].classList.add('active'); document.getElementById('offersTab').classList.add('active'); }
+        else if(tab==='questions') { document.querySelectorAll('.tab')[4].classList.add('active'); document.getElementById('questionsTab').classList.add('active'); }
+    }
+
+    loadCategories(); loadQuestions(); loadProducts(); loadTextLinks(); loadOffers();
+</script>
+</body>
+</html>

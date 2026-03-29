@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>QuizMaster Pro | Learn & Earn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+        }
+
+        .question-limit {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .question-limit input {
+            width: 80px;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .offer-card {
+            background: linear-gradient(135deg, #ffd89b, #c7e9fb);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            border: 2px solid #ff9800;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .offer-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .offer-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e65100;
+        }
+
+        .offer-desc {
+            font-size: 12px;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            margin: 10px 0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 10px;
+        }
+
+        .product-name {
+            font-weight: bold;
+        }
+
+        .product-price {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .text-link-card {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b5);
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin: 8px 0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ff9800;
+        }
+
+        .text-link-card:hover {
+            transform: translateX(5px);
+            background: #fff3e0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0 10px;
+        }
+
+        .timer-bar {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer-box, .score-box, .q-counter, .round-box, .streak-box {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .streak-box {
+            background: #ff9800;
+        }
+
+        .timer-value {
+            font-size: 24px;
+        }
+
+        .score-value {
+            font-size: 20px;
+            color: #ffd700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2d3748;
+            flex: 1;
+        }
+
+        .audio-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .option:hover {
+            transform: translateY(-2px);
+            border-color: #667eea;
+            background: #faf5ff;
+        }
+
+        .option-letter {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .option.correct {
+            background: #c6f6d5;
+            border-color: #38a169;
+        }
+
+        .option.wrong {
+            background: #fed7d7;
+            border-color: #e53e3e;
+        }
+
+        .result-message {
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .result-message.correct {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .result-message.wrong {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+
+        .leaderboard-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .leaderboard-list li {
+            background: #f8f9fa;
+            margin: 8px 0;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .rank-badge {
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        .round-complete {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .final-score {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- START SCREEN -->
+    <div id="startScreen" class="card">
+        <h1>🎯 QuizMaster Pro</h1>
+        <div class="logo"><p>Test your knowledge & earn rewards!</p></div>
+        
+        <div id="startOffer"></div>
+        <div id="productsSection"></div>
+        <div id="textLinksSection"></div>
+        
+        <div class="input-group">
+            <label>👤 Your Name</label>
+            <input type="text" id="username" placeholder="Enter your name">
+        </div>
+        <div class="input-group">
+            <label>📚 Category</label>
+            <select id="categorySelect" onchange="updateTotalQuestions()"></select>
+        </div>
+        <div class="input-group">
+            <label>📊 Questions Per Round</label>
+            <div class="question-limit">
+                <input type="number" id="questionLimit" min="1" max="50" value="10">
+                <span>questions per round</span>
+            </div>
+        </div>
+        <div id="totalInfo" style="background:#e8f0fe; padding:10px; border-radius:10px; margin-top:10px; text-align:center;"></div>
+        <button onclick="startQuiz()">🚀 Start Quiz (30s Timer)</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" class="card" style="display:none;">
+        <div class="timer-bar">
+            <div class="round-box">🎯 ROUND <span id="roundNumber">1</span></div>
+            <div class="streak-box">🔥 STREAK <span id="streakCount">0</span></div>
+            <div class="timer-box">⏱️ TIME <span class="timer-value" id="timerDisplay">30</span>s</div>
+            <div class="score-box">⭐ TOTAL <span class="score-value" id="totalScoreDisplay">0</span></div>
+            <div class="q-counter" id="qCounter">Q1/10</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div id="roundProgress" style="background:#f0f0f0; padding:8px; border-radius:8px; text-align:center; font-size:12px;"></div>
+        <div id="quizOffer"></div>
+        <div class="question-card">
+            <div class="question-header">
+                <div class="question-text" id="questionText">Loading...</div>
+                <button class="audio-btn" id="audioBtn" onclick="readAloud()" style="display:none;">🔊 Read</button>
+            </div>
+            <div class="options-grid" id="optionsGrid"></div>
+            <div id="resultMsg" class="result-message"></div>
+        </div>
+        <button onclick="nextQuestion()">Next Question →</button>
+    </div>
+
+    <!-- ROUND COMPLETE SCREEN -->
+    <div id="roundCompleteScreen" class="card" style="display:none;">
+        <h1>🏆 Round Complete!</h1>
+        <div class="round-complete">
+            <h3>Round <span id="completedRound">1</span> Results</h3>
+            <div style="font-size:2em; font-weight:bold; margin:10px 0;" id="roundScore">0/10</div>
+            <div id="roundPercent">0%</div>
+        </div>
+        <div id="overallProgress" style="background:#f0f0f0; padding:10px; border-radius:10px; text-align:center;"></div>
+        <div id="roundCompleteOffer"></div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <button onclick="nextRound()" style="background:linear-gradient(135deg,#667eea,#764ba2);">🎯 Next Round →</button>
+            <button onclick="finishAllRounds()" style="background:linear-gradient(135deg,#e74c3c,#c0392b);">🏁 Finish</button>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="endScreen" class="card" style="display:none;">
+        <h1>🏆 Quiz Complete!</h1>
+        <div class="final-score">
+            <div class="score-number" id="finalScore">0/0</div>
+            <div id="finalPercent">0%</div>
+        </div>
+        <div id="endOffer"></div>
+        <div id="endProductsSection"></div>
+        <div id="endTextLinksSection"></div>
+        <h3>🌍 Leaderboard</h3>
+        <ul class="leaderboard-list" id="leaderboardList"></ul>
+        <button onclick="restartQuiz()">🔄 Play Again</button>
+        <button onclick="shareScore()">📤 Share Score</button>
+    </div>
+</div>
+
+<script>
+    // ==================== DATA LOADING ====================
+    let categories = [], questionsDB = {}, products = [], textLinks = [], engagementOffers = [];
+    
+    function loadAllData() {
+        const cats = localStorage.getItem('quizCategories');
+        categories = cats ? JSON.parse(cats) : [];
+        const qs = localStorage.getItem('quizQuestions');
+        questionsDB = qs ? JSON.parse(qs) : {};
+        const prods = localStorage.getItem('quizProducts');
+        products = prods ? JSON.parse(prods) : [];
+        const links = localStorage.getItem('quizTextLinks');
+        textLinks = links ? JSON.parse(links) : [];
+        const offers = localStorage.getItem('quizOffers');
+        engagementOffers = offers ? JSON.parse(offers) : [];
+        updateCategorySelect();
+        displayStartContent();
+    }
+    
+    function updateCategorySelect() {
+        const select = document.getElementById('categorySelect');
+        if (categories.length === 0) {
+            select.innerHTML = '<option>-- No categories yet --</option>';
+            return;
+        }
+        select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+        updateTotalQuestions();
+    }
+    
+    function updateTotalQuestions() {
+        const cat = document.getElementById('categorySelect').value;
+        const total = questionsDB[cat]?.length || 0;
+        document.getElementById('totalInfo').innerHTML = `📚 ${cat}: ${total} questions available`;
+    }
+    
+    function displayStartContent() {
+        const prodSection = document.getElementById('productsSection');
+        if (products.length) {
+            prodSection.innerHTML = `<div class="section-title">🛍️ Recommended Products</div>` + 
+                products.map(p => `<div class="product-card" onclick="window.open('${p.link}','_blank')"><img src="${p.image}" onerror="this.src='https://via.placeholder.com/300x200'"><div class="product-info"><div class="product-name">${p.name}</div><div class="product-price">${p.price}</div></div></div>`).join('');
+        } else {
+            prodSection.innerHTML = '';
+        }
+        
+        const linkSection = document.getElementById('textLinksSection');
+        if (textLinks.length) {
+            linkSection.innerHTML = `<div class="section-title">🔗 Sponsored Offers</div>` + 
+                textLinks.map(l => `<div class="text-link-card" onclick="window.open('${l.url}','_blank')"><div><strong>${l.name}</strong><br><span style="font-size:11px;">${l.desc}</span></div><div>→</div></div>`).join('');
+        } else {
+            linkSection.innerHTML = '';
+        }
+        
+        const startOffers = engagementOffers.filter(o => o.trigger === 'start');
+        if (startOffers.length) {
+            document.getElementById('startOffer').innerHTML = startOffers.map(o => `<div class="offer-card" onclick="window.open('${o.link}','_blank')"><div class="offer-title">🎁 ${o.title}</div><div class="offer-desc">${o.desc}</div></div>`).join('');
+        } else {
+            document.getElementById('startOffer').innerHTML = '';
+        }
+    }
+    
+    // ==================== QUIZ CORE ====================
+    let currentCategory, remainingQuestions, currentRoundQuestions, currentIndex, currentRoundScore, totalScore, currentRound, userName;
+    let timeLeft, timerInterval, answerLocked, questionsPerRound, streak = 0;
+    let leaderboard = [], roundHistory = [];
+    
+    function loadLeaderboard() {
+        const s = localStorage.getItem('quizLeaderboard');
+        leaderboard = s ? JSON.parse(s) : [];
+        displayLeaderboard();
+    }
+    function saveLeaderboard() {
+        localStorage.setItem('quizLeaderboard', JSON.stringify(leaderboard));
+    }
+    function addScore(name, score, total) {
+        leaderboard.push({name, score, total});
+        leaderboard.sort((a,b)=>b.score - a.score);
+        leaderboard = leaderboard.slice(0,10);
+        saveLeaderboard();
+        displayLeaderboard();
+    }
+    function displayLeaderboard() {
+        const list = document.getElementById('leaderboardList');
+        if (!list) return;
+        if (!leaderboard.length) {
+            list.innerHTML = '<li style="text-align:center;">No scores yet!</li>';
+            return;
+        }
+        list.innerHTML = leaderboard.map((e,i) => `<li><span><span class="rank-badge">${i+1}</span> ${e.name}</span><span>${e.score}/${e.total}</span></li>`).join('');
+    }
+    
+    function readAloud() {
+        if (currentCategory === 'math') return;
+        const q = document.getElementById('questionText').innerText;
+        const opts = document.querySelectorAll('.option-text');
+        let text = `Question: ${q}. Options: `;
+        const letters = ['A','B','C','D'];
+        opts.forEach((o,i)=> text += `${letters[i]}: ${o.innerText}. `);
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+    
+    function startQuiz() {
+        userName = document.getElementById('username').value.trim();
+        if (!userName) {
+            alert("Enter your name!");
+            return;
+        }
+        currentCategory = document.getElementById('categorySelect').value;
+        if (!questionsDB[currentCategory]?.length) {
+            alert(`No questions in ${currentCategory}!`);
+            return;
+        }
+        questionsPerRound = parseInt(document.getElementById('questionLimit').value) || 10;
+        remainingQuestions = [...questionsDB[currentCategory]];
+        for (let i = remainingQuestions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [remainingQuestions[i], remainingQuestions[j]] = [remainingQuestions[j], remainingQuestions[i]];
+        }
+        currentRound = 1;
+        totalScore = 0;
+        streak = 0;
+        roundHistory = [];
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('quizScreen').style.display = 'block';
+        loadRound();
+    }
+    
+    function loadRound() {
+        const start = (currentRound - 1) * questionsPerRound;
+        if (start >= remainingQuestions.length) {
+            finishAllRounds();
+            return;
+        }
+        currentRoundQuestions = remainingQuestions.slice(start, Math.min(start + questionsPerRound, remainingQuestions.length));
+        if (!currentRoundQuestions.length) {
+            finishAllRounds();
+            return;
+        }
+        currentIndex = 0;
+        currentRoundScore = 0;
+        document.getElementById('roundNumber').innerText = currentRound;
+        document.getElementById('totalScoreDisplay').innerText = totalScore;
+        document.getElementById('streakCount').innerText = streak;
+        const total = remainingQuestions.length;
+        const answered = (currentRound - 1) * questionsPerRound;
+        const remaining = total - answered;
+        document.getElementById('roundProgress').innerHTML = `📊 Round ${currentRound} | ${answered}/${total} answered | ${remaining} remaining`;
+        loadQuestion();
+    }
+    
+    function loadQuestion() {
+        if (timerInterval) clearInterval(timerInterval);
+        answerLocked = false;
+        timeLeft = 30;
+        const q = currentRoundQuestions[currentIndex];
+        if (!q) return;
+        document.getElementById('qCounter').innerHTML = `Q${currentIndex+1}/${currentRoundQuestions.length}`;
+        document.getElementById('questionText').innerText = q.text;
+        document.getElementById('timerDisplay').innerText = timeLeft;
+        const progress = (currentIndex / currentRoundQuestions.length) * 100;
+        document.getElementById('progressFill').style.width = `${progress}%`;
+        
+        const grid = document.getElementById('optionsGrid');
+        grid.innerHTML = '';
+        const letters = ['A','B','C','D'];
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerHTML = `<div class="option-letter">${letters[idx]}</div><div class="option-text">${opt}</div>`;
+            div.onclick = () => checkAnswer(idx);
+            grid.appendChild(div);
+        });
+        document.getElementById('resultMsg').className = 'result-message';
+        document.getElementById('resultMsg').innerHTML = '';
+        const audioBtn = document.getElementById('audioBtn');
+        if (currentCategory === 'math') {
+            audioBtn.style.display = 'none';
+        } else {
+            audioBtn.style.display = 'flex';
+            setTimeout(() => readAloud(), 500);
+        }
+        startTimer();
+        
+        const randomOffers = engagementOffers.filter(o => o.trigger === 'all');
+        if (randomOffers.length && Math.random() < 0.3) {
+            const rand = randomOffers[Math.floor(Math.random() * randomOffers.length)];
+            document.getElementById('quizOffer').innerHTML = `<div class="offer-card" onclick="window.open('${rand.link}','_blank')"><div class="offer-title">🎁 ${rand.title}</div><div class="offer-desc">${rand.desc}</div></div>`;
+            setTimeout(() => document.getElementById('quizOffer').innerHTML = '', 8000);
+        }
+    }
+    
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (!answerLocked && timeLeft > 0) {
+                timeLeft--;
+                document.getElementById('timerDisplay').innerText = timeLeft;
+                const timerBar = document.querySelector('.timer-bar');
+                if (timeLeft <= 5) timerBar.style.background = 'linear-gradient(135deg,#e74c3c,#c0392b)';
+                else if (timeLeft <= 10) timerBar.style.background = 'linear-gradient(135deg,#f39c12,#e67e22)';
+                if (timeLeft === 0) {
+                    clearInterval(timerInterval);
+                    if (!answerLocked) {
+                        answerLocked = true;
+                        showResult("⏰ Time's up!", 'wrong');
+                        setTimeout(() => nextQuestion(), 1500);
+                    }
+                }
+            }
+        }, 1000);
+    }
+    
+    function checkAnswer(selected) {
+        if (answerLocked) return;
+        answerLocked = true;
+        clearInterval(timerInterval);
+        const q = currentRoundQuestions[currentIndex];
+        const isCorrect = (selected === q.correct);
+        const options = document.querySelectorAll('.option');
+        options.forEach((opt, idx) => {
+            opt.style.pointerEvents = 'none';
+            if (idx === q.correct) opt.classList.add('correct');
+            if (idx === selected && !isCorrect) opt.classList.add('wrong');
+        });
+        if (isCorrect) {
+            currentRoundScore++;
+            streak++;
+            showResult("✅ Correct! +1 point", 'correct');
+            createConfetti();
+            checkStreakReward();
+        } else {
+            streak = 0;
+            document.getElementById('streakCount').innerText = streak;
+            const correctLetter = String.fromCharCode(65 + q.correct);
+            showResult(`❌ Wrong! Answer is ${correctLetter}: ${q.options[q.correct]}`, 'wrong');
+        }
+        setTimeout(() => nextQuestion(), 1500);
+    }
+    
+    function checkStreakReward() {
+        document.getElementById('streakCount').innerText = streak;
+        if (streak === 5) {
+            const streakOffers = engagementOffers.filter(o => o.trigger === 'streak_5');
+            if (streakOffers.length) showTempOffer(streakOffers[0]);
+        }
+        if (streak === 10) {
+            const streakOffers = engagementOffers.filter(o => o.trigger === 'streak_10');
+            if (streakOffers.length) showTempOffer(streakOffers[0]);
+        }
+        const currentPercent = (currentRoundScore / currentRoundQuestions.length) * 100;
+        if (currentPercent >= 50 && currentPercent < 51) {
+            const scoreOffers = engagementOffers.filter(o => o.trigger === 'score_50');
+            if (scoreOffers.length) showTempOffer(scoreOffers[0]);
+        }
+        if (currentPercent >= 80 && currentPercent < 81) {
+            const scoreOffers = engagementOffers.filter(o => o.trigger === 'score_80');
+            if (scoreOffers.length) showTempOffer(scoreOffers[0]);
+        }
+    }
+    
+    function showTempOffer(offer) {
+        document.getElementById('quizOffer').innerHTML = `<div class="offer-card" onclick="window.open('${offer.link}','_blank')"><div class="offer-title">🏆 ${offer.title}</div><div class="offer-desc">${offer.desc}</div></div>`;
+        setTimeout(() => document.getElementById('quizOffer').innerHTML = '', 8000);
+    }
+    
+    function showResult(msg, type) {
+        const d = document.getElementById('resultMsg');
+        d.innerHTML = msg;
+        d.className = `result-message ${type}`;
+    }
+    
+    function createConfetti() {
+        for (let i = 0; i < 30; i++) {
+            const c = document.createElement('div');
+            c.style.cssText = `position:fixed; width:8px; height:8px; background:hsl(${Math.random() * 360},70%,50%); left:${Math.random() * window.innerWidth}px; top:-10px; pointer-events:none; z-index:9999; animation:fall ${Math.random() * 2 + 1}s linear forwards;`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 2000);
+        }
+    }
+    
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentRoundQuestions.length) {
+            loadQuestion();
+        } else {
+            finishRound();
+        }
+    }
+    
+    function finishRound() {
+        if (timerInterval) clearInterval(timerInterval);
+        totalScore += currentRoundScore;
+        roundHistory.push({round: currentRound, score: currentRoundScore, total: currentRoundQuestions.length});
+        document.getElementById('quizScreen').style.display = 'none';
+        document.getElementById('roundCompleteScreen').style.display = 'block';
+        const percent = Math.round((currentRoundScore / currentRoundQuestions.length) * 100);
+        document.getElementById('completedRound').innerText = currentRound;
+        document.getElementById('roundScore').innerHTML = `${currentRoundScore}/${currentRoundQuestions.length}`;
+        document.getElementById('roundPercent').innerHTML = `${percent}%`;
+        const total = remainingQuestions.length;
+        const answered = currentRound * questionsPerRound;
+        const rem = total - answered;
+        document.getElementById('overallProgress').innerHTML = rem <= 0 ? `🎉 Completed all ${total} questions!` : `📊 Progress: ${answered}/${total} answered | ${rem} remaining`;
+        
+        const roundOffers = engagementOffers.filter(o => o.trigger === 'round_complete');
+        if (roundOffers.length) {
+            document.getElementById('roundCompleteOffer').innerHTML = roundOffers.map(o => `<div class="offer-card" onclick="window.open('${o.link}','_blank')"><div class="offer-title">🎯 ${o.title}</div><div class="offer-desc">${o.desc}</div><div class="countdown">⏰ Limited time offer!</div></div>`).join('');
+        }
+        
+        const topScore = leaderboard.length ? leaderboard[0].score : 0;
+        if (totalScore > topScore && topScore > 0) {
+            const leaderOffers = engagementOffers.filter(o => o.trigger === 'leaderboard_top');
+            if (leaderOffers.length) {
+                const offer = leaderOffers[0];
+                document.getElementById('roundCompleteOffer').innerHTML += `<div class="offer-card" onclick="window.open('${offer.link}','_blank')"><div class="offer-title">👑 ${offer.title}</div><div class="offer-desc">${offer.desc}</div></div>`;
+            }
+        }
+    }
+    
+    function nextRound() {
+        currentRound++;
+        const start = (currentRound - 1) * questionsPerRound;
+        if (start >= remainingQuestions.length) {
+            finishAllRounds();
+            return;
+        }
+        document.getElementById('roundCompleteScreen').style.display = 'none';
+        document.getElementById('quizScreen').style.display = 'block';
+        loadRound();
+    }
+    
+    function finishAllRounds() {
+        if (timerInterval) clearInterval(timerInterval);
+        const totalPossible = remainingQuestions.length;
+        const percent = Math.round((totalScore / totalPossible) * 100);
+        document.getElementById('quizScreen').style.display = 'none';
+        document.getElementById('roundCompleteScreen').style.display = 'none';
+        document.getElementById('endScreen').style.display = 'block';
+        document.getElementById('finalScore').innerHTML = `${totalScore}/${totalPossible}`;
+        document.getElementById('finalPercent').innerHTML = `${percent}%`;
+        addScore(userName, totalScore, totalPossible);
+        if (percent >= 80) createConfetti();
+        
+        const endOffers = engagementOffers.filter(o => o.trigger === 'all');
+        if (endOffers.length) {
+            document.getElementById('endOffer').innerHTML = endOffers.map(o => `<div class="offer-card" onclick="window.open('${o.link}','_blank')"><div class="offer-title">🎉 ${o.title}</div><div class="offer-desc">${o.desc}</div></div>`).join('');
+        }
+        
+        if (products.length) {
+            document.getElementById('endProductsSection').innerHTML = `<div class="section-title">🛍️ Recommended Products</div>` + products.slice(0,3).map(p => `<div class="product-card" onclick="window.open('${p.link}','_blank')"><img src="${p.image}" onerror="this.src='https://via.placeholder.com/300x200'"><div class="product-info"><div class="product-name">${p.name}</div><div class="product-price">${p.price}</div></div></div>`).join('');
+        }
+        
+        if (textLinks.length) {
+            document.getElementById('endTextLinksSection').innerHTML = `<div class="section-title">🔗 More Deals</div>` + textLinks.map(l => `<div class="text-link-card" onclick="window.open('${l.url}','_blank')"><div><strong>${l.name}</strong><br><span style="font-size:11px;">${l.desc}</span></div><div>→</div></div>`).join('');
+        }
+    }
+    
+    function restartQuiz() {
+        if (timerInterval) clearInterval(timerInterval);
+        document.getElementById('startScreen').style.display = 'block';
+        document.getElementById('quizScreen').style.display = 'none';
+        document.getElementById('roundCompleteScreen').style.display = 'none';
+        document.getElementById('endScreen').style.display = 'none';
+        document.getElementById('username').value = '';
+        updateTotalQuestions();
+        displayStartContent();
+    }
+    
+    function shareScore() {
+        const total = remainingQuestions?.length || 0;
+        const percent = Math.round((totalScore / total) * 100);
+        const text = `I scored ${totalScore}/${total} (${percent}%) on QuizMaster Pro!`;
+        if (navigator.share) {
+            navigator.share({title: 'My Score', text});
+        } else {
+            navigator.clipboard.writeText(text);
+            alert('Score copied!');
+        }
+    }
+    
+    const style = document.createElement('style');
+    style.textContent = `@keyframes fall{to{transform:translateY(100vh) rotate(360deg); opacity:0;}}`;
+    document.head.appendChild(style);
+    
+    loadAllData();
+    loadLeaderboard();
+</script>
+</body>
+</html>
